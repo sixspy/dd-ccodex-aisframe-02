@@ -1,0 +1,13 @@
+services:
+  aisframe:
+    build: .
+    ports:
+      - "15442:15441"
+    environment:
+      AISFRAME_DB: /data/aisframe.sqlite
+      AISFRAME_FIXTURES: /app/fixtures
+      PYTHONPATH: /app/backend
+    volumes:
+      - aisframe_data:/data
+volumes:
+  aisframe_data:

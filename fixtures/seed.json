@@ -1,0 +1,52 @@
+{
+  "slots": [
+    {
+      "slot_key": "45120:A",
+      "mmsi": 366999712,
+      "message_type": 1,
+      "status": "occupied"
+    },
+    {
+      "slot_key": "45121:B",
+      "mmsi": 257143000,
+      "message_type": 1,
+      "status": "occupied"
+    }
+  ],
+  "tracks": [
+    {
+      "mmsi": 366999712,
+      "layer": "formal",
+      "latitude": 37.77,
+      "longitude": -122.39,
+      "sog_knots": 12.3,
+      "cog_deg": 214.5,
+      "utc_label": "seed-45120"
+    },
+    {
+      "mmsi": 257143000,
+      "layer": "draft",
+      "latitude": 59.91,
+      "longitude": 10.75,
+      "sog_knots": 8.0,
+      "cog_deg": 102.0,
+      "utc_label": "seed-45121"
+    }
+  ],
+  "messages": [
+    {
+      "seq_key": "seed:1",
+      "channel": "A",
+      "payload_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+      "status": "seed",
+      "decode": {
+        "message_type": 1,
+        "mmsi": 366999712,
+        "latitude": 37.77,
+        "longitude": -122.39,
+        "sog_knots": 12.3,
+        "cog_deg": 214.5
+      }
+    }
+  ]
+}
