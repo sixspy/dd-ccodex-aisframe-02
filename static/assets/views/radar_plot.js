@@ -4,7 +4,7 @@ export const RadarPlotView = {
   name: "RadarPlotView",
   props: { apiFetch: { type: Function, required: true } },
   data() {
-    return { items: [], policy: null, previewLine: "", decodeMsg: "", decoded: null };
+    return { items: [], policy: null, lamp: null, memory: null, previewLine: "", decodeMsg: "", decoded: null };
   },
   async mounted() {
     await this.loadBoard();
@@ -18,7 +18,10 @@ export const RadarPlotView = {
       if (res.ok) {
         this.items = res.items;
         this.policy = res.policy;
+        this.lamp = res.lamp || null;
       }
+      const g = await this.apiFetch("/api/memory/guard");
+      if (g.ok) this.memory = g;
     },
     async decodeOne() {
       const fd = new FormData();
@@ -42,6 +45,12 @@ export const RadarPlotView = {
       队列 {{ policy.count }} / 配额 {{ policy.quota }}
       <span class="badge" :class="policy.display_green ? 'ok' : 'warn'">
         {{ policy.display_green ? '可绘' : '超限' }}
+      </span>
+      <span v-if="lamp" class="badge" :class="lamp.display_green ? 'ok' : 'warn'" style="margin-left:0.4rem">
+        拼装灯 {{ lamp.state === 'gap_quarantine' ? '跳号草稿留证' : lamp.label }}
+      </span>
+      <span v-if="memory" class="badge" :class="memory.within_cap ? 'ok' : 'warn'" style="margin-left:0.4rem">
+        缓冲 {{ memory.buffer.peak_buckets }}/{{ memory.buffer.max_buckets }} 桶
       </span>
     </p>
     <table>

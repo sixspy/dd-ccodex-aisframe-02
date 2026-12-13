@@ -10,5 +10,7 @@ COPY . .
 ENV AISFRAME_DB=/data/aisframe.sqlite
 ENV AISFRAME_FIXTURES=/app/fixtures
 ENV PYTHONPATH=/app/backend
+# 跳号断片口径（可在此拍板甲/乙；一经落库执行以站内记录为准）
+ENV AISFRAME_FRAG_SKIP_POLICY=quarantine_draft
 EXPOSE 15441
 CMD ["uvicorn", "aisframe.app:app", "--host", "0.0.0.0", "--port", "15441"]

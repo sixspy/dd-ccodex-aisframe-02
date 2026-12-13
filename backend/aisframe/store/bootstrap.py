@@ -34,6 +34,7 @@ def bootstrap_store(store: SqliteStore) -> None:
             row.get("sog_knots"),
             row.get("cog_deg"),
             str(row["utc_label"]),
+            str(row.get("source_seq", "")),
         )
     msgs = MessageRepo(store)
     for row in payload.get("messages", []):
@@ -47,4 +48,5 @@ def bootstrap_store(store: SqliteStore) -> None:
             bytes.fromhex(str(row.get("payload_hex", ""))),
             decoded,
             str(row.get("status", "seed")),
+            str(row.get("source_seq", "")),
         )

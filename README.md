@@ -6,10 +6,25 @@
 ## 功能概览
 
 - **armoring**：NMEA 校验 + six-bit 装甲还原  
-- **vdm**：多片 AIVDM 分片拼装草稿  
+- **vdm**：多片 AIVDM 拼装；分片序号跳变（如 1→3 丢中间片）**禁拼装**，绝不假完成  
 - **fields**：比特场读取与常见消息类型解码  
-- **timeline**：UTC 时隙册与航迹草稿/正式分层  
-- **bitregistry**：**比特场登记表**驱动的十五个畸形切口空桩  
+- **timeline**：UTC 时隙册与航迹草稿/正式分层；跳号断片只入拼装草稿廊  
+- **bitregistry**：**比特场登记表**驱动的十五个畸形切口（0x5202 分片序号跳变已接线）  
+
+### 跳号断片口径（aisframe-02）
+
+海事岸台必须先拍板一种口径，落库后不得改口（页面：VDM 摄入 → 跳号断片口径）：
+
+| 口径 | 落账结局 |
+| --- | --- |
+| 甲 `batch_reject` | 批次内检出跳号断层，整批分片连坐作废，正式航迹册零增，同批单帧不放行 |
+| 乙 `quarantine_draft` | 跳号分片剥入拼装草稿廊留证计数，同批序号连续的合规多片照常升正式册，双账不串扰 |
+
+- 拼装状态灯只对真齐套示绿；跳号草稿永不点成完成齐套。
+- 内存当班上限：未齐套桶 / 总分片 / 单桶分片 / 分片总数 / 桶存活时长均有硬上限，
+  高频跳号碎片风暴下装配缓冲不越界（`/api/memory/guard`）。
+- 口径与上限可用环境变量设定：`AISFRAME_FRAG_SKIP_POLICY`、`AISFRAME_FRAG_MAX_BUCKETS` 等。
+- 复现样本：`fixtures/ais_frg_02_gap.txt`（AIS-FRG-02，3 片流丢了第 2 片）。
 
 ## 技术栈
 
@@ -37,6 +52,16 @@ set PYTHONPATH=backend
 .venv\Scripts\uvicorn aisframe.app:app --reload --port 15441
 ```
 
+## 跳号断片验收接口
+
+| 接口 | 作用 |
+| --- | --- |
+| `GET/POST /api/policy/frag-skip` | 口径拍板（一经落库拒绝改口） |
+| `GET /api/assembly/lamp` | 拼装状态灯 + 三面收口明细 |
+| `GET /api/assembly/drafts` | 跳号草稿廊留证、批次定案、内存高水位 |
+| `GET /api/memory/guard` | 拼装缓冲当班上限与高水位 |
+| `GET /api/timeline/summary` | 正式/草稿点数与拼装灯 |
+
 ## 测试与行数
 
 ```bash
@@ -45,7 +70,8 @@ pytest -q
 python scripts/count_loc.py
 ```
 
-夹具：`fixtures/vdm_samples.txt`（样例 VDM 行）、`fixtures/seed.json`（冷启动时隙与航迹）。
+夹具：`fixtures/vdm_samples.txt`（全合规样例）、`fixtures/ais_frg_02_gap.txt`（跳号断片样本）、
+`fixtures/seed.json`（冷启动时隙与航迹）。
 
 ## 与姊妹母仓差异
 

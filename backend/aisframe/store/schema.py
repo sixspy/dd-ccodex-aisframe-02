@@ -62,6 +62,51 @@ CREATE TABLE IF NOT EXISTS assembly_drafts (
     part_count INTEGER NOT NULL,
     status TEXT NOT NULL,
     detail TEXT NOT NULL,
+    complete INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_assembly_drafts_id ON assembly_drafts(id);
+
+CREATE TABLE IF NOT EXISTS station_policies (
+    scope TEXT PRIMARY KEY,
+    policy TEXT NOT NULL,
+    label TEXT NOT NULL,
+    decided_by TEXT NOT NULL,
+    decided_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS memory_high_water (
+    scope TEXT PRIMARY KEY,
+    peak_buckets INTEGER NOT NULL,
+    peak_parts INTEGER NOT NULL,
+    cap_buckets INTEGER NOT NULL,
+    cap_parts INTEGER NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS gap_batches (
+    job_key TEXT PRIMARY KEY,
+    policy TEXT NOT NULL,
+    gap_streams INTEGER NOT NULL,
+    formal_added INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS assembly_stats (
+    scope TEXT PRIMARY KEY,
+    evicted INTEGER NOT NULL,
+    rejected INTEGER NOT NULL,
+    quarantined INTEGER NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS stream_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fingerprint TEXT NOT NULL UNIQUE,
+    seq_key TEXT NOT NULL,
+    status TEXT NOT NULL,
+    job_key TEXT NOT NULL,
+    created_at TEXT NOT NULL
 );
 """

@@ -9,4 +9,4 @@ H3_AXIS = '拒拼 vs 跳号草稿'
 
 
 def wired() -> bool:
-    return False
+    return True

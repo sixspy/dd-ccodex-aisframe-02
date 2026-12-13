@@ -13,12 +13,17 @@ class TrackPoint:
     cog_deg: float | None
     layer: str
     utc_label: str
+    source_seq: str = ""
 
 
 @dataclass
 class TrackBook:
     draft: dict[int, list[TrackPoint]] = field(default_factory=dict)
     formal: dict[int, list[TrackPoint]] = field(default_factory=dict)
+
+    def sealed(self, mmsi: int, seq_key: str) -> bool:
+        """该流是否已升过正式册（幂等护栏，防双路重复升册）。"""
+        return any(p.source_seq == seq_key for p in self.formal.get(mmsi, []))
 
     def append_draft(self, point: TrackPoint) -> None:
         self.draft.setdefault(point.mmsi, []).append(point)

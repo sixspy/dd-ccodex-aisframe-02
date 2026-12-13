@@ -46,7 +46,8 @@
         "longitude": -122.39,
         "sog_knots": 12.3,
         "cog_deg": 214.5
-      }
+      },
+      "source_seq": "seed:1"
     }
   ]
 }
